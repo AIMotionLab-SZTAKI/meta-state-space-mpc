@@ -1,0 +1,13 @@
+enc_activation: tanh
+enc_hidden_layers: 2
+encoder_lag: 15
+f_activation: tanh
+f_hidden_layers: 2
+feedthrough: false
+n_gauss_comp: 12
+nu: 1
+ny: 1
+nz: 3
+p_activation: tanh
+p_hidden_layers: 2
+sigma_eps: 1.0e-07
