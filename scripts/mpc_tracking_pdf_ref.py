@@ -35,9 +35,14 @@ meta_model = MetaModel(nu=1, ny=1, model_folder=model_folder)
 
 KL_approx_grid = 100
 
+# minimum-norm set-point as the regularization center
+zc_reg = np.array([0.90069767, -0.26282951, -0.75799133])
+uc_reg = np.array([0.5916627168723201])
+
 # initialize controller
 controller = DistributionTrackingMetaMPC(time_horizon=N, model=meta_model, Q_z=Q_z, Q_u=Q_u, u_max=u_max, u_min=u_min,
-                                         J_max=J_max, monitor_sol=True, lambda_reg=1e-6, KL_grid_M=KL_approx_grid)
+                                         J_max=J_max, monitor_sol=True, lambda_reg=1e-6, KL_grid_M=KL_approx_grid,
+                                         zc_reg=zc_reg, uc_reg=uc_reg)
 
 # init plant
 sys = ExampleSys()

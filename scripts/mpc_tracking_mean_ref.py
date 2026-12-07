@@ -30,6 +30,10 @@ y_max_prob = np.array([0.9])
 Q_z = 1. * np.eye(3)
 Q_u = np.array([[1.]])
 
+# regularization center (corresponding to y_mean = 2
+zc_reg = np.array([0.53730411, -0.22341256, -0.35938393])
+uc_reg = np.array([1.657326938250166])
+
 # load model and data files
 cwd = os.path.dirname(os.path.abspath(__file__))
 model_folder = os.path.join(cwd, "..", "model")
@@ -37,7 +41,8 @@ meta_model = MetaModel(nu=1, ny=1, model_folder=model_folder)
 
 # initialize controller
 controller = MeanTrackingMetaMPC(time_horizon=N, model=meta_model, Q_z=Q_z, Q_u=Q_u, u_max=u_max, u_min=u_min,
-                                 y_max=y_max, y_max_prob=y_max_prob, J_max=J_max, monitor_sol=True, lambda_reg=1e-6)
+                                 y_max=y_max, y_max_prob=y_max_prob, J_max=J_max, monitor_sol=True, lambda_reg=1e-6,
+                                 zc_reg=zc_reg, uc_reg=uc_reg)
 
 # init plant
 sys = ExampleSys()

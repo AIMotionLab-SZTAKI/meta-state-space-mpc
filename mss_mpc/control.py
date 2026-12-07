@@ -181,8 +181,8 @@ class MetaMPC(object):
 
 
 class MeanTrackingMetaMPC(object):
-    def __init__(self, time_horizon, model, Q_z, Q_u, u_max, u_min, J_max, lambda_reg=1e-4, y_min=None, y_max=None, y_min_prob=0.,
-                 y_max_prob=0., w_var=0., monitor_sol=True):
+    def __init__(self, time_horizon, model, Q_z, Q_u, u_max, u_min, J_max, zc_reg=None, uc_reg=None, lambda_reg=1e-4,
+                 y_min=None, y_max=None, y_min_prob=0., y_max_prob=0., w_var=0., monitor_sol=True):
         self.N = time_horizon
         self.nz = model.nz
         self.nu = model.nu
@@ -199,6 +199,14 @@ class MeanTrackingMetaMPC(object):
         self.u_min = u_min
 
         self.lambda_reg = lambda_reg
+        if zc_reg is None:
+            self.z_reg_center = np.zeros((self.nz, 1))
+        else:
+            self.z_reg_center = zc_reg.reshape(-1, 1)
+        if uc_reg is None:
+            self.u_reg_center = np.zeros((self.nu, 1))
+        else:
+            self.u_reg_center = uc_reg.reshape(-1, 1)
         self.J_max = J_max
         self.Q_z = Q_z
         self.Q_u = Q_u
@@ -314,7 +322,8 @@ class MeanTrackingMetaMPC(object):
         mean_diff = self.y_ref - self.h_mean(self.z_ref, self.u_ref)
         var_ref = self.h_std(self.z_ref, self.u_ref)** 2
         offset_cost = mean_diff.T @ mean_diff + self.w_var * (var_ref.T @ var_ref)
-        offset_cost += self.lambda_reg * (self.z_ref.T @ self.z_ref + self.u_ref.T @ self.u_ref)
+        offset_cost += self.lambda_reg * ((self.z_ref - self.z_reg_center).T @ (self.z_ref - self.z_reg_center) +
+                                          (self.u_ref - self.u_reg_center).T @ (self.u_ref - self.u_reg_center))
         return offset_cost
 
     def compute_control(self, z_0, y_ref):
@@ -364,13 +373,13 @@ class MeanTrackingMetaMPC(object):
 
 
 class DistributionTrackingMetaMPC(MeanTrackingMetaMPC):
-    def __init__(self, time_horizon, model, Q_z, Q_u, u_max, u_min, J_max, KL_grid_M, lambda_reg=1e-4, y_min=None, y_max=None,
-                 y_min_prob=0., y_max_prob=0., monitor_sol=True):
+    def __init__(self, time_horizon, model, Q_z, Q_u, u_max, u_min, J_max, KL_grid_M, zc_reg=None, uc_reg=None,
+                 lambda_reg=1e-4, y_min=None, y_max=None, y_min_prob=0., y_max_prob=0., monitor_sol=True):
         self.KL_grid_M = KL_grid_M
         self.pdf_vals = model.pdf_vals
         super().__init__(time_horizon=time_horizon, model=model, Q_z=Q_z, Q_u=Q_u, u_max=u_max, u_min=u_min,
                          J_max=J_max, lambda_reg=lambda_reg, y_min=y_min, y_max=y_max, y_min_prob=y_min_prob,
-                         y_max_prob=y_max_prob, monitor_sol=monitor_sol)
+                         y_max_prob=y_max_prob, monitor_sol=monitor_sol, zc_reg=zc_reg, uc_reg=uc_reg)
 
     def _init_optimizer(self):
 
@@ -464,7 +473,8 @@ class DistributionTrackingMetaMPC(MeanTrackingMetaMPC):
             log_diff = ca.fmin(log_diff, max_log)
             offset_cost += log_diff / self.KL_grid_M
 
-        offset_cost += self.lambda_reg * (self.z_ref.T @ self.z_ref + self.u_ref.T @ self.u_ref)
+        offset_cost += self.lambda_reg * ((self.z_ref - self.z_reg_center).T @ (self.z_ref - self.z_reg_center) +
+                                          (self.u_ref - self.u_reg_center).T @ (self.u_ref - self.u_reg_center))
 
         return offset_cost
 
