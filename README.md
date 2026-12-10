@@ -1,5 +1,5 @@
 # meta-state-space-mpc
-Implementation of the stochastic model-predictive control approach based on the [meta-state-space representation](https://www.sciencedirect.com/science/article/pii/S0005109824002814). Contains the code and example scripts for the paper titled *Efficient stochastic model-predictive control based on the meta-state-space representation*. The paper is available on arXiv.
+Implementation of the stochastic model-predictive control approach based on the [meta-state-space representation](https://www.sciencedirect.com/science/article/pii/S0005109824002814). Contains the code and example scripts for the paper titled *Efficient stochastic model-predictive control based on the meta-state-space representation*. The paper is available on [arXiv](https://arxiv.org/abs/2605.26626).
 
 
 ## Installation
@@ -36,12 +36,20 @@ This project is licensed under the BSD 3-Clause, see the [LICENSE](LICENSE) file
 
 ## Citation
 If you use this repository in your research, please cite:
+```bibtex
+@article{gyorok_efficient_2026,
+  title={Efficient stochastic model-predictive control based on the meta-state-space representation},
+  author={Györök, Bendegúz and Tóth, Roland and Schoukens, Maarten and Péni, Tamás},
+  journal={arXiv preprint arXiv:2605.26626},
+  year={2026}
+}
+```
 
 ## Funding
-This project has been supported by the Air Force Office of Scientific Research under award number FA8655-23-1-7061.
+This project has been supported by the Air Force Office of Scientific Research under award number FA8655-23-1-7061 and by The MathWorks Inc.
 
 ## Acknowledgments
-The authors thank Gerben Beintema for his initial ideas that contributed to this paper. We also thank Kristóf Floch for guiding us to the applied GP-MPC implementations.
+We thank Gerben Beintema for his initial ideas that contributed to this paper. We also thank Kristóf Floch for helping with the GP-MPC implementations.
 
 ## Contact
 For questions or collaboration:
